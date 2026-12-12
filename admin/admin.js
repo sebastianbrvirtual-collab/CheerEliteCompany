@@ -523,6 +523,179 @@ function productosEditor(value) {
   return section;
 }
 
+
+// EDITOR VISUAL DE PRÓXIMOS EVENTOS
+function proximosEditor(value) {
+  const section = document.createElement('section');
+  section.className = 'panel';
+
+  const title = document.createElement('h2');
+  title.textContent = 'Próximos eventos';
+
+  const description = document.createElement('p');
+  description.textContent = 'Añade y administra las próximas competencias y torneos.';
+
+  const list = document.createElement('div');
+
+  const add = document.createElement('button');
+  add.type = 'button';
+  add.textContent = '+ Añadir próximo evento';
+
+  const save = document.createElement('button');
+  save.type = 'button';
+  save.textContent = 'Guardar próximos eventos';
+
+  const msg = document.createElement('p');
+  msg.className = 'message';
+
+  let upcoming = Array.isArray(value.proximos)
+    ? value.proximos.map(event => ({ ...event }))
+    : [];
+
+  function renderUpcoming() {
+    list.replaceChildren();
+
+    if (upcoming.length === 0) {
+      const empty = document.createElement('p');
+      empty.textContent = 'Todavía no tienes próximos eventos. Pulsa «Añadir próximo evento» para comenzar.';
+      list.appendChild(empty);
+    }
+
+    upcoming.forEach((event, index) => {
+      const card = document.createElement('div');
+      card.className = 'panel';
+      card.style.cssText = 'margin:18px 0;padding:20px;';
+
+      const heading = document.createElement('h3');
+      heading.textContent = `Próximo evento ${index + 1}`;
+
+      const titleField = makeField('Nombre del evento', event.titulo);
+      const dateField = makeField('Fecha', event.fecha);
+      const placeField = makeField('Lugar', event.lugar);
+      const imageField = makeField('URL de la fotografía', event.imagen, 'url');
+
+      imageField.input.placeholder = 'Pega aquí la URL de la imagen';
+
+      const preview = document.createElement('img');
+      preview.alt = 'Vista previa del próximo evento';
+      preview.style.cssText = 'display:block;width:320px;max-width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin:12px 0;';
+      preview.hidden = !event.imagen;
+
+      if (event.imagen) preview.src = event.imagen;
+
+      imageField.input.addEventListener('input', () => {
+        preview.src = imageField.input.value;
+        preview.hidden = !imageField.input.value;
+      });
+
+      const useUploaded = document.createElement('button');
+      useUploaded.type = 'button';
+      useUploaded.textContent = 'Usar última imagen subida';
+
+      useUploaded.addEventListener('click', () => {
+        const uploaded = $('uploadedUrl').value;
+
+        if (!uploaded) {
+          alert('Primero sube una imagen en el apartado Imágenes.');
+          return;
+        }
+
+        imageField.input.value = uploaded;
+        preview.src = uploaded;
+        preview.hidden = false;
+      });
+
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.textContent = 'Eliminar evento';
+      remove.style.cssText = 'background:#9b3030;margin-top:12px;';
+
+      remove.addEventListener('click', () => {
+        if (!confirm(`¿Quieres eliminar "${titleField.input.value}"?`)) return;
+
+        upcoming.splice(index, 1);
+        renderUpcoming();
+      });
+
+      card.append(
+        heading,
+        titleField.wrapper,
+        dateField.wrapper,
+        placeField.wrapper,
+        imageField.wrapper,
+        useUploaded,
+        preview,
+        remove
+      );
+
+      list.appendChild(card);
+
+      event._inputs = {
+        titulo: titleField.input,
+        fecha: dateField.input,
+        lugar: placeField.input,
+        imagen: imageField.input
+      };
+    });
+  }
+
+  add.addEventListener('click', () => {
+    upcoming.push({
+      titulo: '',
+      fecha: '',
+      lugar: '',
+      imagen: ''
+    });
+
+    renderUpcoming();
+    msg.textContent = 'Nuevo evento añadido. Completa sus datos y guarda los cambios.';
+  });
+
+  save.addEventListener('click', async () => {
+    const content = {
+      proximos: upcoming.map(event => {
+        const fields = event._inputs;
+
+        const updated = fields ? {
+          titulo: fields.titulo.value.trim(),
+          fecha: fields.fecha.value.trim(),
+          lugar: fields.lugar.value.trim(),
+          imagen: fields.imagen.value.trim()
+        } : { ...event };
+
+        delete updated._inputs;
+        return updated;
+      })
+    };
+
+    const incomplete = content.proximos.some(event =>
+      !event.titulo || !event.fecha || !event.lugar
+    );
+
+    if (incomplete) {
+      msg.textContent = 'Completa el nombre, la fecha y el lugar de todos los eventos.';
+      return;
+    }
+
+    const invalidImage = content.proximos.some(event =>
+      event.imagen && !/^https?:\/\//i.test(event.imagen)
+    );
+
+    if (invalidImage) {
+      msg.textContent = 'Hay una URL de imagen que no parece válida.';
+      return;
+    }
+
+    await saveSection('proximos', content, msg);
+  });
+
+  section.append(title, description, list, add, save, msg);
+
+  renderUpcoming();
+
+  return section;
+}
+
 // EDITOR TEMPORAL PARA LAS SECCIONES PENDIENTES
 function editorCard(key, value) {
   const section = document.createElement('section');
@@ -566,6 +739,8 @@ async function showEditors() {
     editor = eventosEditor(current.eventos || defaults.eventos);
     } else if (key === 'productos') {
     editor = productosEditor(current.productos || defaults.productos);
+    } else if (key === 'proximos') {
+    editor = proximosEditor(current.proximos || defaults.proximos);
     } else {
     editor = editorCard(key, current[key] ?? defaults[key]);
     }
