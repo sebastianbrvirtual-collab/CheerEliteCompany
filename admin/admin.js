@@ -44,7 +44,25 @@ function saveSection(key, content, msg) {
   });
 }
 
-// Editor visual de portada
+function makeField(label, value, type = 'text') {
+  const wrapper = document.createElement('div');
+  wrapper.className = 'field';
+
+  const caption = document.createElement('label');
+  caption.textContent = label;
+
+  const input = document.createElement('input');
+  input.type = type;
+  input.value = value || '';
+  input.placeholder = label;
+
+  caption.appendChild(input);
+  wrapper.appendChild(caption);
+
+  return { wrapper, input };
+}
+
+// EDITOR VISUAL DE PORTADA
 function portadaEditor(value) {
   const section = document.createElement('section');
   section.className = 'panel';
@@ -65,41 +83,26 @@ function portadaEditor(value) {
   const inputs = {};
 
   fields.forEach(([key, label]) => {
-    const wrapper = document.createElement('div');
-    wrapper.className = 'field';
-
-    const caption = document.createElement('label');
-    caption.textContent = label;
-
-    const input = document.createElement('input');
-    input.type = 'text';
-    input.value = value[key] || '';
-    input.placeholder = label;
-
-    caption.appendChild(input);
-    wrapper.appendChild(caption);
-    section.appendChild(wrapper);
-
-    inputs[key] = input;
+    const field = makeField(label, value[key]);
+    section.appendChild(field.wrapper);
+    inputs[key] = field.input;
   });
 
   const imageTitle = document.createElement('h3');
   imageTitle.textContent = 'Imagen de portada';
 
-  const imageInput = document.createElement('input');
-  imageInput.type = 'url';
-  imageInput.placeholder = 'URL de la imagen';
-  imageInput.value = value.imagen || '';
+  const imageField = makeField('Imagen de portada', value.imagen, 'url');
+  imageField.input.placeholder = 'Pega aquí la URL de la imagen';
 
   const preview = document.createElement('img');
   preview.alt = 'Vista previa de portada';
   preview.style.cssText = 'display:block;max-width:100%;max-height:240px;object-fit:cover;border-radius:12px;margin:12px 0;';
-  preview.hidden = !imageInput.value;
-  if (imageInput.value) preview.src = imageInput.value;
+  preview.hidden = !value.imagen;
+  if (value.imagen) preview.src = value.imagen;
 
-  imageInput.addEventListener('input', () => {
-    preview.src = imageInput.value;
-    preview.hidden = !imageInput.value;
+  imageField.input.addEventListener('input', () => {
+    preview.src = imageField.input.value;
+    preview.hidden = !imageField.input.value;
   });
 
   const useUploaded = document.createElement('button');
@@ -112,7 +115,7 @@ function portadaEditor(value) {
       alert('Primero sube una imagen en el apartado Imágenes.');
       return;
     }
-    imageInput.value = uploaded;
+    imageField.input.value = uploaded;
     preview.src = uploaded;
     preview.hidden = false;
   });
@@ -130,7 +133,7 @@ function portadaEditor(value) {
       titulo: inputs.titulo.value,
       destacado: inputs.destacado.value,
       subtitulo: inputs.subtitulo.value,
-      imagen: imageInput.value.trim()
+      imagen: imageField.input.value.trim()
     };
 
     if (content.imagen && !/^https?:\/\//i.test(content.imagen)) {
@@ -145,7 +148,7 @@ function portadaEditor(value) {
     title,
     description,
     imageTitle,
-    imageInput,
+    imageField.wrapper,
     useUploaded,
     preview,
     save,
@@ -155,42 +158,208 @@ function portadaEditor(value) {
   return section;
 }
 
-// Editor JSON para las demás secciones
-function editorCard(key, value) {
+// EDITOR VISUAL DE EVENTOS
+function eventosEditor(value) {
   const section = document.createElement('section');
   section.className = 'panel';
 
-  const head = document.createElement('div');
-  head.className = 'editor-head';
+  const title = document.createElement('h2');
+  title.textContent = 'Eventos y torneos';
 
-  const h = document.createElement('h2');
-  h.textContent = labels[key];
+  const description = document.createElement('p');
+  description.textContent = 'Añade, edita o elimina eventos. Puedes elegir cuáles aparecerán como destacados.';
+
+  const list = document.createElement('div');
+  list.className = 'events-editor-list';
+
+  const add = document.createElement('button');
+  add.type = 'button';
+  add.textContent = '+ Añadir evento';
 
   const save = document.createElement('button');
-  save.textContent = 'Guardar cambios';
-
-  head.append(h, save);
-
-  const note = document.createElement('p');
-  note.textContent = 'Edita el contenido de esta sección.';
-
-  const area = document.createElement('textarea');
-  area.spellcheck = false;
-  area.value = JSON.stringify(value, null, 2);
+  save.type = 'button';
+  save.textContent = 'Guardar eventos';
 
   const msg = document.createElement('p');
   msg.className = 'message';
 
-  save.addEventListener('click', async () => {
-    try {
-      const parsed = JSON.parse(area.value);
-      await saveSection(key, parsed, msg);
-    } catch (error) {
-      msg.textContent = 'Revisa el formato del contenido: ' + error.message;
+  let events = Array.isArray(value.eventos)
+    ? value.eventos.map(event => ({ ...event }))
+    : [];
+
+  function renderEvents() {
+    list.replaceChildren();
+
+    if (events.length === 0) {
+      const empty = document.createElement('p');
+      empty.textContent = 'Todavía no tienes eventos. Pulsa «Añadir evento» para comenzar.';
+      list.appendChild(empty);
     }
+
+    events.forEach((event, index) => {
+      const card = document.createElement('div');
+      card.className = 'panel event-card';
+      card.style.cssText = 'margin:18px 0;padding:20px;';
+
+      const heading = document.createElement('h3');
+      heading.textContent = `Evento ${index + 1}`;
+
+      const titleField = makeField('Nombre del evento', event.titulo);
+      const dateField = makeField('Fecha', event.fecha);
+      const placeField = makeField('Lugar', event.lugar);
+      const imageField = makeField('URL de la fotografía', event.imagen, 'url');
+
+      imageField.input.placeholder = 'Pega aquí la URL de la imagen';
+
+      const preview = document.createElement('img');
+      preview.alt = 'Vista previa del evento';
+      preview.style.cssText = 'display:block;max-width:100%;width:320px;max-height:180px;object-fit:cover;border-radius:10px;margin:12px 0;';
+      preview.hidden = !event.imagen;
+
+      if (event.imagen) preview.src = event.imagen;
+
+      imageField.input.addEventListener('input', () => {
+        preview.src = imageField.input.value;
+        preview.hidden = !imageField.input.value;
+      });
+
+      const useUploaded = document.createElement('button');
+      useUploaded.type = 'button';
+      useUploaded.textContent = 'Usar última imagen subida';
+
+      useUploaded.addEventListener('click', () => {
+        const uploaded = $('uploadedUrl').value;
+
+        if (!uploaded) {
+          alert('Primero sube una imagen en el apartado Imágenes.');
+          return;
+        }
+
+        imageField.input.value = uploaded;
+        preview.src = uploaded;
+        preview.hidden = false;
+      });
+
+      const featuredWrapper = document.createElement('div');
+      featuredWrapper.className = 'field';
+
+      const featuredLabel = document.createElement('label');
+      const featured = document.createElement('input');
+      featured.type = 'checkbox';
+      featured.checked = event.destacado !== false;
+      featured.style.cssText = 'width:auto;margin-right:10px;';
+
+      featuredLabel.append(featured, document.createTextNode('Mostrar como evento destacado'));
+      featuredWrapper.appendChild(featuredLabel);
+
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.textContent = 'Eliminar evento';
+      remove.style.cssText = 'background:#9b3030;margin-top:12px;';
+
+      remove.addEventListener('click', () => {
+        if (!confirm(`¿Quieres eliminar el evento "${titleField.input.value}"?`)) return;
+
+        events.splice(index, 1);
+        renderEvents();
+      });
+
+      card.append(
+        heading,
+        titleField.wrapper,
+        dateField.wrapper,
+        placeField.wrapper,
+        imageField.wrapper,
+        useUploaded,
+        preview,
+        featuredWrapper,
+        remove
+      );
+
+      list.appendChild(card);
+
+      event._inputs = {
+        titulo: titleField.input,
+        fecha: dateField.input,
+        lugar: placeField.input,
+        imagen: imageField.input,
+        destacado: featured
+      };
+    });
+  }
+
+  add.addEventListener('click', () => {
+    events.push({
+      titulo: '',
+      fecha: '',
+      lugar: '',
+      imagen: '',
+      destacado: true
+    });
+
+    renderEvents();
+    msg.textContent = 'Nuevo evento añadido. Completa sus datos y guarda los cambios.';
   });
 
-  section.append(head, note, area, save, msg);
+  save.addEventListener('click', async () => {
+    const content = {
+      eventos: events.map(event => {
+        const fields = event._inputs;
+
+        const updated = fields ? {
+          titulo: fields.titulo.value.trim(),
+          fecha: fields.fecha.value.trim(),
+          lugar: fields.lugar.value.trim(),
+          imagen: fields.imagen.value.trim(),
+          destacado: fields.destacado.checked
+        } : { ...event };
+
+        delete updated._inputs;
+
+        return updated;
+      })
+    };
+
+    const incomplete = content.eventos.some(event =>
+      !event.titulo || !event.fecha || !event.lugar
+    );
+
+    if (incomplete) {
+      msg.textContent = 'Completa el nombre, la fecha y el lugar de todos los eventos.';
+      return;
+    }
+
+    const invalidImage = content.eventos.some(event =>
+      event.imagen && !/^https?:\/\//i.test(event.imagen)
+    );
+
+    if (invalidImage) {
+      msg.textContent = 'Hay una URL de imagen que no parece válida.';
+      return;
+    }
+
+    await saveSection('eventos', content, msg);
+  });
+
+  section.append(title, description, list, add, save, msg);
+
+  renderEvents();
+
+  return section;
+}
+
+// EDITOR TEMPORAL PARA LAS SECCIONES PENDIENTES
+function editorCard(key, value) {
+  const section = document.createElement('section');
+  section.className = 'panel';
+
+  const title = document.createElement('h2');
+  title.textContent = labels[key];
+
+  const note = document.createElement('p');
+  note.textContent = 'Esta sección tendrá próximamente su propio editor visual.';
+
+  section.append(title, note);
   return section;
 }
 
@@ -214,9 +383,15 @@ async function showEditors() {
   host.replaceChildren();
 
   Object.keys(labels).forEach(key => {
-    const editor = key === 'inicio'
-      ? portadaEditor(current.inicio || defaults.inicio)
-      : editorCard(key, current[key] ?? defaults[key]);
+    let editor;
+
+    if (key === 'inicio') {
+      editor = portadaEditor(current.inicio || defaults.inicio);
+    } else if (key === 'eventos') {
+      editor = eventosEditor(current.eventos || defaults.eventos);
+    } else {
+      editor = editorCard(key, current[key] ?? defaults[key]);
+    }
 
     host.appendChild(editor);
   });
@@ -295,7 +470,7 @@ $('uploadBtn').addEventListener('click', async () => {
   const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
 
   $('uploadedUrl').value = data.publicUrl;
-  say('uploadMsg', 'Imagen subida. Ahora puedes usarla en la portada.');
+  say('uploadMsg', 'Imagen subida. Ahora puedes utilizarla en tus secciones.');
 });
 
 $('copyUrlBtn').addEventListener('click', async () => {
