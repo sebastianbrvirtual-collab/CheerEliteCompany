@@ -696,6 +696,191 @@ function proximosEditor(value) {
   return section;
 }
 
+
+// EDITOR VISUAL DE GALERÍA
+function galeriaEditor(value) {
+  const section = document.createElement('section');
+  section.className = 'panel';
+
+  const title = document.createElement('h2');
+  title.textContent = 'Galería de fotografías';
+
+  const description = document.createElement('p');
+  description.textContent =
+    'Administra las fotografías que aparecen en el visor lateral de la página principal.';
+
+  const list = document.createElement('div');
+
+  const add = document.createElement('button');
+  add.type = 'button';
+  add.textContent = '+ Añadir fotografía';
+
+  const save = document.createElement('button');
+  save.type = 'button';
+  save.textContent = 'Guardar galería';
+
+  const msg = document.createElement('p');
+  msg.className = 'message';
+
+  let photos = Array.isArray(value.fotos)
+    ? value.fotos.map(photo => ({ ...photo }))
+    : [];
+
+  function renderPhotos() {
+    list.replaceChildren();
+
+    if (photos.length === 0) {
+      const empty = document.createElement('p');
+      empty.textContent =
+        'Todavía no hay fotografías. Pulsa «Añadir fotografía» para comenzar.';
+      list.appendChild(empty);
+    }
+
+    photos.forEach((photo, index) => {
+      const card = document.createElement('div');
+      card.className = 'panel';
+      card.style.cssText = 'margin:18px 0;padding:20px;';
+
+      const heading = document.createElement('h3');
+      heading.textContent = `Fotografía ${index + 1}`;
+
+      const titleField = makeField('Título de la fotografía', photo.titulo);
+      const placeField = makeField('Lugar', photo.lugar);
+      const dateField = makeField('Fecha', photo.fecha);
+      const imageField = makeField(
+        'URL de la fotografía',
+        photo.imagen,
+        'url'
+      );
+
+      imageField.input.placeholder = 'Pega aquí la URL de la imagen';
+
+      const preview = document.createElement('img');
+      preview.alt = 'Vista previa de la fotografía';
+      preview.style.cssText =
+        'display:block;width:320px;max-width:100%;max-height:200px;object-fit:cover;border-radius:10px;margin:12px 0;';
+      preview.hidden = !photo.imagen;
+
+      if (photo.imagen) preview.src = photo.imagen;
+
+      imageField.input.addEventListener('input', () => {
+        preview.src = imageField.input.value;
+        preview.hidden = !imageField.input.value;
+      });
+
+      const useUploaded = document.createElement('button');
+      useUploaded.type = 'button';
+      useUploaded.textContent = 'Usar última imagen subida';
+
+      useUploaded.addEventListener('click', () => {
+        const uploaded = $('uploadedUrl').value;
+
+        if (!uploaded) {
+          alert('Primero sube una imagen en el apartado Imágenes.');
+          return;
+        }
+
+        imageField.input.value = uploaded;
+        preview.src = uploaded;
+        preview.hidden = false;
+      });
+
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.textContent = 'Eliminar fotografía';
+      remove.style.cssText =
+        'background:#9b3030;margin-top:12px;';
+
+      remove.addEventListener('click', () => {
+        if (!confirm('¿Quieres eliminar esta fotografía de la galería?')) {
+          return;
+        }
+
+        photos.splice(index, 1);
+        renderPhotos();
+      });
+
+      card.append(
+        heading,
+        titleField.wrapper,
+        placeField.wrapper,
+        dateField.wrapper,
+        imageField.wrapper,
+        useUploaded,
+        preview,
+        remove
+      );
+
+      list.appendChild(card);
+
+      photo._inputs = {
+        titulo: titleField.input,
+        lugar: placeField.input,
+        fecha: dateField.input,
+        imagen: imageField.input
+      };
+    });
+  }
+
+  add.addEventListener('click', () => {
+    photos.push({
+      titulo: '',
+      lugar: '',
+      fecha: '',
+      imagen: ''
+    });
+
+    renderPhotos();
+    msg.textContent =
+      'Fotografía añadida. Completa sus datos y guarda los cambios.';
+  });
+
+  save.addEventListener('click', async () => {
+    const content = {
+      fotos: photos.map(photo => {
+        const fields = photo._inputs;
+
+        const updated = fields ? {
+          titulo: fields.titulo.value.trim(),
+          lugar: fields.lugar.value.trim(),
+          fecha: fields.fecha.value.trim(),
+          imagen: fields.imagen.value.trim()
+        } : { ...photo };
+
+        delete updated._inputs;
+        return updated;
+      })
+    };
+
+    const incomplete = content.fotos.some(photo =>
+      !photo.titulo || !photo.imagen
+    );
+
+    if (incomplete) {
+      msg.textContent =
+        'Cada fotografía necesita al menos un título y una imagen.';
+      return;
+    }
+
+    const invalidImage = content.fotos.some(photo =>
+      !/^https?:\/\//i.test(photo.imagen)
+    );
+
+    if (invalidImage) {
+      msg.textContent = 'Hay una URL de imagen que no parece válida.';
+      return;
+    }
+
+    await saveSection('galeria', content, msg);
+  });
+
+  section.append(title, description, list, add, save, msg);
+
+  renderPhotos();
+
+  return section;
+}
+
 // EDITOR TEMPORAL PARA LAS SECCIONES PENDIENTES
 function editorCard(key, value) {
   const section = document.createElement('section');
@@ -741,6 +926,8 @@ async function showEditors() {
     editor = productosEditor(current.productos || defaults.productos);
     } else if (key === 'proximos') {
     editor = proximosEditor(current.proximos || defaults.proximos);
+    } else if (key === 'galeria') {
+  editor = galeriaEditor(current.galeria || defaults.galeria);
     } else {
     editor = editorCard(key, current[key] ?? defaults[key]);
     }
