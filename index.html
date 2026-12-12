@@ -51,106 +51,49 @@
     </div>
   </section>
 
-  <!-- ========== EVENTOS DESTACADOS ========== -->
-  <section class="section eventos-section">
-    <div class="section-container">
-      <div class="eventos-left">
-        <div class="section-header">
-          <h2 class="section-title">Eventos destacados</h2>
-          <a href="#" id="verTodosEventos" class="see-all">Ver todos los eventos <i class="fas fa-arrow-right"></i></a>
-        </div>
-        <div class="eventos-grid" id="gridDestacados">
-          <!-- Card 1 -->
-          <div class="evento-card">
-            <div class="evento-img-wrap">
-              <img src="imagenes/eventos/0.jpg" alt="Campeonato Nacional de Porristas" />
-            </div>
-            <div class="evento-info">
-              <p class="evento-date"><i class="far fa-calendar"></i> 12 Oct 2025</p>
-              <h3 class="evento-name">Campeonato Nacional de Porristas</h3>
-              <p class="evento-loc"><i class="fas fa-map-marker-alt"></i> Bogotá, Colombia</p>
-            </div>
-          </div>
-          <!-- Card 2 -->
-          <div class="evento-card">
-            <div class="evento-img-wrap">
-              <img src="imagenes/eventos/1.jpg" alt="Torneo de Gimnasia Artística" />
-            </div>
-            <div class="evento-info">
-              <p class="evento-date"><i class="far fa-calendar"></i> 28 Sep 2025</p>
-              <h3 class="evento-name">Torneo de Gimnasia Artística</h3>
-              <p class="evento-loc"><i class="fas fa-map-marker-alt"></i> Medellín, Colombia</p>
-            </div>
-          </div>
-          <!-- Card 3 -->
-          <div class="evento-card">
-            <div class="evento-img-wrap">
-              <img src="imagenes/eventos/2.jpg" alt="Open Cheer Challenge" />
-            </div>
-            <div class="evento-info">
-              <p class="evento-date"><i class="far fa-calendar"></i> 14 Sep 2025</p>
-              <h3 class="evento-name">Open Cheer Challenge</h3>
-              <p class="evento-loc"><i class="fas fa-map-marker-alt"></i> Cali, Colombia</p>
-            </div>
-          </div>
-          <!-- Card 4 -->
-          <div class="evento-card">
-            <div class="evento-img-wrap">
-              <img src="imagenes/eventos/3.jpg" alt="Copa de Gimnasia Rítmica" />
-            </div>
-            <div class="evento-info">
-              <p class="evento-date"><i class="far fa-calendar"></i> 30 Ago 2025</p>
-              <h3 class="evento-name">Copa de Gimnasia Rítmica</h3>
-              <p class="evento-loc"><i class="fas fa-map-marker-alt"></i> Bucaramanga, Colombia</p>
-            </div>
-          </div>
-          <!-- Card 4 -->
-          <div class="evento-card">
-            <div class="evento-img-wrap">
-              <img src="imagenes/eventos/3.jpg" alt="Copa de Gimnasia Rítmica" />
-            </div>
-            <div class="evento-info">
-              <p class="evento-date"><i class="far fa-calendar"></i> 30 Ago 2025</p>
-              <h3 class="evento-name">Copa de Gimnasia Rítmica</h3>
-              <p class="evento-loc"><i class="fas fa-map-marker-alt"></i> Bucaramanga, Colombia</p>
-            </div>
-          </div>
-          <!-- Card 4 -->
-          <div class="evento-card">
-            <div class="evento-img-wrap">
-              <img src="imagenes/eventos/3.jpg" alt="Copa de Gimnasia Rítmica" />
-            </div>
-            <div class="evento-info">
-              <p class="evento-date"><i class="far fa-calendar"></i> 30 Ago 2025</p>
-              <h3 class="evento-name">Copa de Gimnasia Rítmica</h3>
-              <p class="evento-loc"><i class="fas fa-map-marker-alt"></i> Bucaramanga, Colombia</p>
-            </div>
-          </div>
+<!-- ========== EVENTOS DESTACADOS ========== -->
+<section class="section eventos-section">
+  <div class="section-container">
+
+    <div class="eventos-left">
+      <div class="section-header">
+        <h2 class="section-title">Eventos destacados</h2>
+        <a href="#" id="verTodosEventos" class="see-all">
+          Ver todos los eventos <i class="fas fa-arrow-right"></i>
+        </a>
+      </div>
+
+      <div class="eventos-grid" id="gridDestacados">
+      </div>
+    </div>
+
+    <!-- Visor de imagen lateral -->
+    <div class="galeria-viewer">
+      <div class="viewer-top">
+        <span class="viewer-counter">1 / 4</span>
+        <div class="viewer-actions">
+          <button class="viewer-btn-icon" id="viewerLikeBtn" aria-label="Me gusta">
+            <i class="far fa-heart"></i>
+          </button>
+          <button class="viewer-btn-icon">
+            <i class="fas fa-expand"></i>
+          </button>
         </div>
       </div>
 
-      <!-- Visor de imagen lateral -->
-      <div class="galeria-viewer">
-        <div class="viewer-top">
-          <span class="viewer-counter">1 / 4</span>
-          <div class="viewer-actions">
-            <button class="viewer-btn-icon" id="viewerLikeBtn" aria-label="Me gusta">
-              <i class="far fa-heart"></i>
-            </button>
-            <button class="viewer-btn-icon"><i class="fas fa-expand"></i></button>
-          </div>
-        </div>
-        <div class="viewer-img-wrap">
-          <img src="" alt="Galería CheerEliteCompany" id="viewerImg" />
-          <div class="viewer-watermark">CheerEliteCompany</div>
-        </div>
-        <div class="viewer-caption">
-          <h4>Gimnasia Artística - Torneo Nacional</h4>
-          <p>Medellín, Colombia | 28 Sep 2025</p>
-        </div>
+      <div class="viewer-img-wrap">
+        <img src="" alt="Galería CheerEliteCompany" id="viewerImg" />
+        <div class="viewer-watermark">CheerEliteCompany</div>
+      </div>
+
+      <div class="viewer-caption">
+        <h4>Gimnasia Artística - Torneo Nacional</h4>
+        <p>Medellín, Colombia | 28 Sep 2025</p>
       </div>
     </div>
-  </section>
+
+  </div>
+</section>
 
   <!-- ========== CÓMO FUNCIONA ========== -->
   <section class="section como-section">
@@ -324,51 +267,8 @@
     <p class="vista-eventos-sub">Torneos y concursos que hemos cubierto</p>
   </div>
 
-  <div class="eventos-grid" id="gridEventos">
-    <article class="evento-card">
-      <div class="evento-img">
-        <img src="imagenes/eventos/4.jpg" alt="Ganadores Cheerleading - Torneo" loading="lazy" />
-      </div>
-      <div class="evento-info">
-        <span class="evento-fecha"><i class="far fa-calendar"></i> 28 Sep 2025</span>
-        <h3>Ganadores Cheerleading - Torneo</h3>
-        <p class="evento-lugar"><i class="fas fa-map-marker-alt"></i> Medellín, Colombia</p>
-      </div>
-    </article>
-
-    <article class="evento-card">
-      <div class="evento-img">
-        <img src="imagenes/eventos/5.jpg" alt="Campeonato Nacional de Cheerleading" loading="lazy" />
-      </div>
-      <div class="evento-info">
-        <span class="evento-fecha"><i class="far fa-calendar"></i> 12 Oct 2025</span>
-        <h3>Campeonato Nacional de Cheerleading</h3>
-        <p class="evento-lugar"><i class="fas fa-map-marker-alt"></i> Bogotá, Colombia</p>
-      </div>
-    </article>
-
-    <article class="evento-card">
-      <div class="evento-img">
-        <img src="imagenes/eventos/6.jpg" alt="Open Cheer Challenge" loading="lazy" />
-      </div>
-      <div class="evento-info">
-        <span class="evento-fecha"><i class="far fa-calendar"></i> 14 Sep 2025</span>
-        <h3>Open Cheer Challenge</h3>
-        <p class="evento-lugar"><i class="fas fa-map-marker-alt"></i> Cali, Colombia</p>
-      </div>
-    </article>
-
-    <article class="evento-card">
-      <div class="evento-img">
-        <img src="imagenes/eventos/7.jpg" alt="Copa de Cheerleading" loading="lazy" />
-      </div>
-      <div class="evento-info">
-        <span class="evento-fecha"><i class="far fa-calendar"></i> 30 Ago 2025</span>
-        <h3>Copa de Cheerleading</h3>
-        <p class="evento-lugar"><i class="fas fa-map-marker-alt"></i> Bucaramanga, Colombia</p>
-      </div>
-    </article>
-  </div>
+<div class="eventos-grid" id="gridEventos">
+</div>
 </section>
 
   <!-- ========== PARTE PRODUCTOS ========== -->
@@ -428,49 +328,6 @@
   </div>
 
   <div class="eventos-grid" id="gridProximos">
-    <article class="evento-card">
-      <div class="evento-img">
-        <img src="imagenes/proximos/amor y amistad.jpg" alt="Copa de amor y amistad" loading="lazy" />
-      </div>
-      <div class="evento-info">
-        <span class="evento-fecha"><i class="far fa-calendar"></i> 15 Nov 2026</span>
-        <h3>Copa de amor y amistad</h3>
-        <p class="evento-lugar"><i class="fas fa-map-marker-alt"></i> Medellín, Colombia</p>
-      </div>
-    </article>
-
-    <article class="evento-card">
-      <div class="evento-img">
-        <img src="imagenes/eventos/9.jpg" alt="Torneo de Gimnasia Artística" loading="lazy" />
-      </div>
-      <div class="evento-info">
-        <span class="evento-fecha"><i class="far fa-calendar"></i> 06 Dic 2026</span>
-        <h3>Torneo de Gimnasia Artística</h3>
-        <p class="evento-lugar"><i class="fas fa-map-marker-alt"></i> Bogotá, Colombia</p>
-      </div>
-    </article>
-
-    <article class="evento-card">
-      <div class="evento-img">
-        <img src="imagenes/eventos/10.jpg" alt="Open Cheer Challenge 2027" loading="lazy" />
-      </div>
-      <div class="evento-info">
-        <span class="evento-fecha"><i class="far fa-calendar"></i> 24 Ene 2027</span>
-        <h3>Open Cheer Challenge 2027</h3>
-        <p class="evento-lugar"><i class="fas fa-map-marker-alt"></i> Cali, Colombia</p>
-      </div>
-    </article>
-
-    <article class="evento-card">
-      <div class="evento-img">
-        <img src="imagenes/eventos/11.jpg" alt="Copa de Gimnasia Rítmica" loading="lazy" />
-      </div>
-      <div class="evento-info">
-        <span class="evento-fecha"><i class="far fa-calendar"></i> 21 Feb 2027</span>
-        <h3>Copa de Gimnasia Rítmica</h3>
-        <p class="evento-lugar"><i class="fas fa-map-marker-alt"></i> Bucaramanga, Colombia</p>
-      </div>
-    </article>
   </div>
 </section>
 
