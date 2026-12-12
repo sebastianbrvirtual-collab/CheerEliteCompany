@@ -1,11 +1,1 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Administración | CheerEliteCompany</title>
-</head>
-<body>
-  <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
-</body>
-</html>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Administración | CheerEliteCompany</title><link rel="stylesheet" href="admin.css"></head><body><main class="shell"><header><a href="../index.html" class="brand">CheerElite<span>Company</span></a><span>Panel de administración</span></header><section id="loginPanel" class="panel login"><h1>Iniciar sesión</h1><p>Acceso privado para administrar el contenido de la página.</p><form id="loginForm"><label>Correo electrónico<input id="email" type="email" autocomplete="username" required></label><label>Contraseña<input id="password" type="password" autocomplete="current-password" required></label><button type="submit">Entrar</button><p id="loginMsg" class="message" role="status"></p></form></section><section id="adminPanel" hidden><div class="toolbar panel"><div><h1>Contenido del sitio</h1><p>Modifica los datos y guarda los cambios para publicarlos.</p></div><button id="logoutBtn" class="secondary">Cerrar sesión</button></div><div class="panel"><h2>Imágenes</h2><p>Sube una imagen nueva al almacenamiento. Después copia su URL en la propiedad <b>imagen</b> del contenido correspondiente.</p><div class="upload-row"><input id="imageFile" type="file" accept="image/*"><input id="imageFolder" value="contenido" aria-label="Carpeta de destino"><button id="uploadBtn">Subir imagen</button></div><p id="uploadMsg" class="message" role="status"></p><label>URL de la última imagen<input id="uploadedUrl" readonly placeholder="La URL aparecerá aquí"></label><button id="copyUrlBtn" class="secondary">Copiar URL</button></div><div id="editors" class="editors"></div></section><footer>CheerEliteCompany · Administración</footer></main><script type="module" src="admin.js"></script></body></html>

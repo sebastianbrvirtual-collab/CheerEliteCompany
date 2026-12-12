@@ -17,12 +17,7 @@ if (burger) {
 // ===========================
 // VISOR DE GALERÍA (carrusel lateral)
 // ===========================
-const galeria = [
-  { src: 'imagenes/eventos/4.jpg', titulo: 'Ganadores Cheerleading - Torneo', info: 'Medellín, Colombia | 28 Sep 2025' , posicion: 'center 20%', likes: 142, liked: false },
-  { src: 'imagenes/eventos/5.jpg', titulo: 'Campeonato Nacional de Cheerleading', info: 'Bogotá, Colombia | 12 Oct 2025', likes: 98, liked: false },
-  { src: 'imagenes/eventos/6.jpg', titulo: 'Open Cheer Challenge', info: 'Cali, Colombia | 14 Nov 2025', posicion: 'center 20%', likes: 215, liked: false },
-  { src: 'imagenes/eventos/7.jpg', titulo: 'Copa de Cheerleading', info: 'Bucaramanga, Colombia | 30 Ene 2026', likes: 76, liked: false },
-];
+let galeria = [];
 
 let currentImg = 0;
 
@@ -36,6 +31,7 @@ const viewerCapP    = document.querySelector('.viewer-caption p');
 function updateViewer() {
   if (!viewerImg) return;
   const item = galeria[currentImg];
+  if (!item) { viewerImg.removeAttribute('src'); return; }
   viewerImg.src = item.src;
   viewerImg.alt = item.titulo;
   viewerImg.style.objectPosition = item.posicion || 'center center';
@@ -68,6 +64,7 @@ const likesGuardados = JSON.parse(localStorage.getItem('fotosFavoritas') || '{}'
 function renderHeart() {
   if (!heartBtn) return;
   const currentPhoto = galeria[currentImg];
+  if (!currentPhoto) return;
   const icon = heartBtn.querySelector('i');
 
   const isLiked = !!likesGuardados[currentPhoto.src];
@@ -79,6 +76,7 @@ function renderHeart() {
 if (heartBtn) {
   heartBtn.addEventListener('click', () => {
     const currentPhoto = galeria[currentImg];
+    if (!currentPhoto) return;
 
     if (likesGuardados[currentPhoto.src]) {
       delete likesGuardados[currentPhoto.src];
@@ -220,6 +218,7 @@ const lbImg = lightbox.querySelector('.lightbox-img');
 
 function updateLightbox() {
   const item = galeria[currentImg];
+  if (!item) return;
   lbImg.src = item.src;
   lbImg.alt = item.titulo;
 }
@@ -236,6 +235,7 @@ function closeLightbox() {
 }
 
 function lightboxMove(dir) {
+  if (!galeria.length) return;
   currentImg = (currentImg + dir + galeria.length) % galeria.length;
   updateViewer();    // mantiene sincronizado el visor pequeño
   updateLightbox();
@@ -343,71 +343,9 @@ navItems.forEach(link => {
   });
 });
 
-updateViewer();
+document.addEventListener('contenidoListo', () => {
+  galeria = (window.cheerGallery || []).map(item => ({...item, info: item.info || [item.lugar, item.fecha].filter(Boolean).join(' | ')}));
+  currentImg = 0;
+  updateViewer();
+});
 
-// ===========================
-// EVENTOS DESDE data/eventos.json
-// ===========================
-const MESES_CORTOS = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-
-function formatearFecha(iso) {
-  if (!iso) return '';
-  const [anio, mes, dia] = iso.split('-').map(Number);
-  if (!anio || !mes || !dia) return iso;
-  return `${dia} ${MESES_CORTOS[mes - 1]} ${anio}`;
-}
-
-function tarjetaDestacado(ev) {
-  return `
-    <div class="evento-card">
-      <div class="evento-img-wrap">
-        <img src="${ev.imagen}" alt="${ev.titulo}" loading="lazy" />
-      </div>
-      <div class="evento-info">
-        <p class="evento-date"><i class="far fa-calendar"></i> ${formatearFecha(ev.fecha)}</p>
-        <h3 class="evento-name">${ev.titulo}</h3>
-        <p class="evento-loc"><i class="fas fa-map-marker-alt"></i> ${ev.lugar}</p>
-      </div>
-    </div>`;
-}
-
-function tarjetaEvento(ev) {
-  return `
-    <article class="evento-card">
-      <div class="evento-img">
-        <img src="${ev.imagen}" alt="${ev.titulo}" loading="lazy" />
-      </div>
-      <div class="evento-info">
-        <span class="evento-fecha"><i class="far fa-calendar"></i> ${formatearFecha(ev.fecha)}</span>
-        <h3>${ev.titulo}</h3>
-        <p class="evento-lugar"><i class="fas fa-map-marker-alt"></i> ${ev.lugar}</p>
-      </div>
-    </article>`;
-}
-
-async function cargarEventos() {
-  const gridDestacados = document.getElementById('gridDestacados');
-  const gridEventos    = document.getElementById('gridEventos');
-  if (!gridDestacados && !gridEventos) return;
-
-  try {
-    const respuesta = await fetch('data/eventos.json');
-    if (!respuesta.ok) throw new Error('No se encontró data/eventos.json');
-    const { eventos = [] } = await respuesta.json();
-
-    if (gridDestacados) {
-      gridDestacados.innerHTML = eventos
-        .filter(ev => ev.destacado)
-        .map(tarjetaDestacado)
-        .join('');
-    }
-
-    if (gridEventos) {
-      gridEventos.innerHTML = eventos.map(tarjetaEvento).join('');
-    }
-  } catch (error) {
-    console.error('Error al cargar los eventos:', error);
-  }
-}
-
-cargarEventos();

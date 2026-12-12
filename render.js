@@ -1,110 +1,23 @@
-// ===========================
-// CONTENIDO DINÁMICO (data/*.json)
-// El contenido se edita desde /admin, no desde aquí.
-// ===========================
-(function () {
-  const BASE = 'data/';
-
-  const esc = (v) =>
-    String(v == null ? '' : v)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-
-  async function cargar(archivo) {
-    try {
-      const res = await fetch(BASE + archivo, { cache: 'no-store' });
-      if (!res.ok) throw new Error(res.status + ' ' + archivo);
-      return await res.json();
-    } catch (err) {
-      console.warn('[contenido] No se pudo cargar', archivo, err);
-      return null;
-    }
-  }
-
-  const pintar = (id, html) => {
-    const el = document.getElementById(id);
-    if (el) el.innerHTML = html;
-  };
-
-  const texto = (id, valor) => {
-    const el = document.getElementById(id);
-    if (el && valor) el.textContent = valor;
-  };
-
-  // ---------- Portada ----------
-  async function portada() {
-    const d = await cargar('inicio.json');
-    if (!d) return;
-    texto('heroLabel', d.etiqueta);
-    texto('heroTitle', d.titulo);
-    texto('heroHighlight', d.destacado);
-    texto('heroSubtitle', d.subtitulo);
-  }
-
-  // ---------- Plantillas ----------
-  const cardDestacado = (e) => `
-    <div class="evento-card">
-      <div class="evento-img-wrap">
-        <img src="${esc(e.imagen)}" alt="${esc(e.titulo)}" loading="lazy" />
-      </div>
-      <div class="evento-info">
-        <p class="evento-date"><i class="far fa-calendar"></i> ${esc(e.fecha)}</p>
-        <h3 class="evento-name">${esc(e.titulo)}</h3>
-        <p class="evento-loc"><i class="fas fa-map-marker-alt"></i> ${esc(e.lugar)}</p>
-      </div>
-    </div>`;
-
-  const cardEvento = (e) => `
-    <article class="evento-card">
-      <div class="evento-img">
-        <img src="${esc(e.imagen)}" alt="${esc(e.titulo)}" loading="lazy" />
-      </div>
-      <div class="evento-info">
-        <span class="evento-fecha"><i class="far fa-calendar"></i> ${esc(e.fecha)}</span>
-        <h3>${esc(e.titulo)}</h3>
-        <p class="evento-lugar"><i class="fas fa-map-marker-alt"></i> ${esc(e.lugar)}</p>
-      </div>
-    </article>`;
-
-  const cardProducto = (p) => `
-    <article class="evento-card">
-      <div class="evento-img">
-        <img src="${esc(p.imagen)}" alt="${esc(p.nombre)}" loading="lazy" />
-      </div>
-      <div class="evento-info">
-        <span class="producto-precio">${esc(p.precio)}</span>
-        <h3>${esc(p.nombre)}</h3>
-        <p class="evento-lugar"><i class="${esc(p.icono || 'fas fa-camera')}"></i> ${esc(p.detalle)}</p>
-      </div>
-    </article>`;
-
-  // ---------- Secciones ----------
-  async function eventos() {
-    const d = await cargar('eventos.json');
-    if (!d || !Array.isArray(d.eventos)) return;
-    const todos = d.eventos;
-    const marcados = todos.filter((e) => e.destacado === true);
-    const destacados = marcados.length ? marcados : todos.slice(0, 6);
-    pintar('gridDestacados', destacados.map(cardDestacado).join(''));
-    pintar('gridEventos', todos.map(cardEvento).join(''));
-  }
-
-  async function productos() {
-    const d = await cargar('productos.json');
-    if (!d || !Array.isArray(d.productos)) return;
-    pintar('gridProductos', d.productos.map(cardProducto).join(''));
-  }
-
-  async function proximos() {
-    const d = await cargar('proximos.json');
-    if (!d || !Array.isArray(d.proximos)) return;
-    pintar('gridProximos', d.proximos.map(cardEvento).join(''));
-  }
-
-  document.addEventListener('DOMContentLoaded', async () => {
-    await Promise.all([portada(), eventos(), productos(), proximos()]);
-    document.dispatchEvent(new Event('contenidoListo'));
-  });
-})();
+// CheerEliteCompany: contenido público desde Supabase
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const SUPABASE_URL = 'https://znyxkxlkqtbzfehatutf.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_jZTpFKKroUfYtQvKTsnUEg_JZZEQ3YQ';
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const putText=(id,v)=>{const el=document.getElementById(id);if(el&&v!=null)el.textContent=v;};
+const putHTML=(id,h)=>{const el=document.getElementById(id);if(el)el.innerHTML=h;};
+function eventCard(e,featured=false){return `<article class="evento-card"><div class="${featured?'evento-img-wrap':'evento-img'}"><img src="${esc(e.imagen||'')}" alt="${esc(e.titulo||'')}" loading="lazy"></div><div class="evento-info"><span class="${featured?'evento-date':'evento-fecha'}"><i class="far fa-calendar"></i> ${esc(e.fecha||'')}</span><h3 class="${featured?'evento-name':''}">${esc(e.titulo||'')}</h3><p class="${featured?'evento-loc':'evento-lugar'}"><i class="fas fa-map-marker-alt"></i> ${esc(e.lugar||'')}</p></div></article>`;}
+function productCard(p){return `<article class="evento-card"><div class="evento-img"><img src="${esc(p.imagen||'')}" alt="${esc(p.nombre||'')}" loading="lazy"></div><div class="evento-info"><span class="producto-precio">${esc(p.precio||'')}</span><h3>${esc(p.nombre||'')}</h3><p class="evento-lugar"><i class="${esc(p.icono||'fas fa-camera')}"></i> ${esc(p.detalle||'')}</p></div></article>`;}
+async function loadContent(){
+ const {data,error}=await supabase.from('contenido_web').select('seccion,contenido');
+ if(error){console.error('No se pudo cargar contenido de Supabase:',error.message);document.dispatchEvent(new Event('contenidoListo'));return;}
+ const c=Object.fromEntries((data||[]).map(r=>[r.seccion,r.contenido]));
+ const home=c.inicio||{};putText('heroLabel',home.etiqueta);putText('heroTitle',home.titulo);putText('heroHighlight',home.destacado);putText('heroSubtitle',home.subtitulo);
+ const hero=document.getElementById('heroImage');if(hero&&home.imagen)hero.src=home.imagen;
+ const events=Array.isArray(c.eventos?.eventos)?c.eventos.eventos:[];const featured=events.filter(e=>e.destacado);putHTML('gridDestacados',(featured.length?featured:events.slice(0,6)).map(e=>eventCard(e,true)).join(''));putHTML('gridEventos',events.map(e=>eventCard(e)).join(''));
+ const products=Array.isArray(c.productos?.productos)?c.productos.productos:[];putHTML('gridProductos',products.map(productCard).join(''));
+ const upcoming=Array.isArray(c.proximos?.proximos)?c.proximos.proximos:[];putHTML('gridProximos',upcoming.map(e=>eventCard(e)).join(''));
+ const gallery=(c.galeria?.fotos||events).filter(x=>x?.imagen).map(x=>({...x,src:x.imagen,info:[x.lugar,x.fecha].filter(Boolean).join(' | ')}));if(gallery.length){window.cheerGallery=gallery;const img=document.getElementById('viewerImg');if(img){img.src=gallery[0].imagen;img.alt=gallery[0].titulo||'CheerEliteCompany';}const counter=document.querySelector('.viewer-counter');if(counter)counter.textContent=`1 / ${gallery.length}`;const h=document.querySelector('.viewer-caption h4');if(h)h.textContent=gallery[0].titulo||'';const p=document.querySelector('.viewer-caption p');if(p)p.textContent=[gallery[0].lugar,gallery[0].fecha].filter(Boolean).join(' | ');}
+ document.dispatchEvent(new Event('contenidoListo'));
+}
+document.addEventListener('DOMContentLoaded',loadContent);
