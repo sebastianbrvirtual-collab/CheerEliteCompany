@@ -349,3 +349,69 @@ document.addEventListener('contenidoListo', () => {
   updateViewer();
 });
 
+// ===========================
+// EVENTOS DESDE data/eventos.json
+// ===========================
+const MESES_CORTOS = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+
+function formatearFecha(iso) {
+  if (!iso) return '';
+  const [anio, mes, dia] = iso.split('-').map(Number);
+  if (!anio || !mes || !dia) return iso;
+  return `${dia} ${MESES_CORTOS[mes - 1]} ${anio}`;
+}
+
+function tarjetaDestacado(ev) {
+  return `
+    <div class="evento-card">
+      <div class="evento-img-wrap">
+        <img src="${ev.imagen}" alt="${ev.titulo}" loading="lazy" />
+      </div>
+      <div class="evento-info">
+        <p class="evento-date"><i class="far fa-calendar"></i> ${formatearFecha(ev.fecha)}</p>
+        <h3 class="evento-name">${ev.titulo}</h3>
+        <p class="evento-loc"><i class="fas fa-map-marker-alt"></i> ${ev.lugar}</p>
+      </div>
+    </div>`;
+}
+
+function tarjetaEvento(ev) {
+  return `
+    <article class="evento-card">
+      <div class="evento-img">
+        <img src="${ev.imagen}" alt="${ev.titulo}" loading="lazy" />
+      </div>
+      <div class="evento-info">
+        <span class="evento-fecha"><i class="far fa-calendar"></i> ${formatearFecha(ev.fecha)}</span>
+        <h3>${ev.titulo}</h3>
+        <p class="evento-lugar"><i class="fas fa-map-marker-alt"></i> ${ev.lugar}</p>
+      </div>
+    </article>`;
+}
+
+async function cargarEventos() {
+  const gridDestacados = document.getElementById('gridDestacados');
+  const gridEventos    = document.getElementById('gridEventos');
+  if (!gridDestacados && !gridEventos) return;
+
+  try {
+    const respuesta = await fetch('data/eventos.json');
+    if (!respuesta.ok) throw new Error('No se encontró data/eventos.json');
+    const { eventos = [] } = await respuesta.json();
+
+    if (gridDestacados) {
+      gridDestacados.innerHTML = eventos
+        .filter(ev => ev.destacado)
+        .map(tarjetaDestacado)
+        .join('');
+    }
+
+    if (gridEventos) {
+      gridEventos.innerHTML = eventos.map(tarjetaEvento).join('');
+    }
+  } catch (error) {
+    console.error('Error al cargar los eventos:', error);
+  }
+}
+
+cargarEventos();
