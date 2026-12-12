@@ -348,6 +348,181 @@ function eventosEditor(value) {
   return section;
 }
 
+
+// EDITOR VISUAL DE PRODUCTOS
+function productosEditor(value) {
+  const section = document.createElement('section');
+  section.className = 'panel';
+
+  const title = document.createElement('h2');
+  title.textContent = 'Productos';
+
+  const description = document.createElement('p');
+  description.textContent = 'Añade, modifica o elimina los productos y servicios que ofreces.';
+
+  const list = document.createElement('div');
+
+  const add = document.createElement('button');
+  add.type = 'button';
+  add.textContent = '+ Añadir producto';
+
+  const save = document.createElement('button');
+  save.type = 'button';
+  save.textContent = 'Guardar productos';
+
+  const msg = document.createElement('p');
+  msg.className = 'message';
+
+  let products = Array.isArray(value.productos)
+    ? value.productos.map(product => ({ ...product }))
+    : [];
+
+  function renderProducts() {
+    list.replaceChildren();
+
+    if (products.length === 0) {
+      const empty = document.createElement('p');
+      empty.textContent = 'Todavía no tienes productos. Pulsa «Añadir producto» para comenzar.';
+      list.appendChild(empty);
+    }
+
+    products.forEach((product, index) => {
+      const card = document.createElement('div');
+      card.className = 'panel';
+      card.style.cssText = 'margin:18px 0;padding:20px;';
+
+      const heading = document.createElement('h3');
+      heading.textContent = `Producto ${index + 1}`;
+
+      const nameField = makeField('Nombre del producto', product.nombre);
+      const priceField = makeField('Precio', product.precio);
+      const detailField = makeField('Descripción', product.detalle);
+      const imageField = makeField('URL de la fotografía', product.imagen, 'url');
+
+      imageField.input.placeholder = 'Pega aquí la URL de la imagen';
+
+      const preview = document.createElement('img');
+      preview.alt = 'Vista previa del producto';
+      preview.style.cssText = 'display:block;width:320px;max-width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin:12px 0;';
+      preview.hidden = !product.imagen;
+
+      if (product.imagen) preview.src = product.imagen;
+
+      imageField.input.addEventListener('input', () => {
+        preview.src = imageField.input.value;
+        preview.hidden = !imageField.input.value;
+      });
+
+      const useUploaded = document.createElement('button');
+      useUploaded.type = 'button';
+      useUploaded.textContent = 'Usar última imagen subida';
+
+      useUploaded.addEventListener('click', () => {
+        const uploaded = $('uploadedUrl').value;
+
+        if (!uploaded) {
+          alert('Primero sube una imagen en el apartado Imágenes.');
+          return;
+        }
+
+        imageField.input.value = uploaded;
+        preview.src = uploaded;
+        preview.hidden = false;
+      });
+
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.textContent = 'Eliminar producto';
+      remove.style.cssText = 'background:#9b3030;margin-top:12px;';
+
+      remove.addEventListener('click', () => {
+        if (!confirm(`¿Quieres eliminar el producto "${nameField.input.value}"?`)) return;
+
+        products.splice(index, 1);
+        renderProducts();
+      });
+
+      card.append(
+        heading,
+        nameField.wrapper,
+        priceField.wrapper,
+        detailField.wrapper,
+        imageField.wrapper,
+        useUploaded,
+        preview,
+        remove
+      );
+
+      list.appendChild(card);
+
+      product._inputs = {
+        nombre: nameField.input,
+        precio: priceField.input,
+        detalle: detailField.input,
+        imagen: imageField.input
+      };
+    });
+  }
+
+  add.addEventListener('click', () => {
+    products.push({
+      nombre: '',
+      precio: '',
+      detalle: '',
+      imagen: '',
+      icono: 'fas fa-camera'
+    });
+
+    renderProducts();
+    msg.textContent = 'Nuevo producto añadido. Completa sus datos y guarda los cambios.';
+  });
+
+  save.addEventListener('click', async () => {
+    const content = {
+      productos: products.map(product => {
+        const fields = product._inputs;
+
+        const updated = fields ? {
+          ...product,
+          nombre: fields.nombre.value.trim(),
+          precio: fields.precio.value.trim(),
+          detalle: fields.detalle.value.trim(),
+          imagen: fields.imagen.value.trim()
+        } : { ...product };
+
+        delete updated._inputs;
+        return updated;
+      })
+    };
+
+    const incomplete = content.productos.some(product =>
+      !product.nombre || !product.precio || !product.detalle
+    );
+
+    if (incomplete) {
+      msg.textContent = 'Completa el nombre, precio y descripción de todos los productos.';
+      return;
+    }
+
+    const invalidImage = content.productos.some(product =>
+      product.imagen && !/^https?:\/\//i.test(product.imagen)
+    );
+
+    if (invalidImage) {
+      msg.textContent = 'Hay una URL de imagen que no parece válida.';
+      return;
+    }
+
+    await saveSection('productos', content, msg);
+  });
+
+  section.append(title, description, list, add, save, msg);
+
+  renderProducts();
+
+  return section;
+}
+
 // EDITOR TEMPORAL PARA LAS SECCIONES PENDIENTES
 function editorCard(key, value) {
   const section = document.createElement('section');
@@ -388,9 +563,11 @@ async function showEditors() {
     if (key === 'inicio') {
       editor = portadaEditor(current.inicio || defaults.inicio);
     } else if (key === 'eventos') {
-      editor = eventosEditor(current.eventos || defaults.eventos);
+    editor = eventosEditor(current.eventos || defaults.eventos);
+    } else if (key === 'productos') {
+    editor = productosEditor(current.productos || defaults.productos);
     } else {
-      editor = editorCard(key, current[key] ?? defaults[key]);
+    editor = editorCard(key, current[key] ?? defaults[key]);
     }
 
     host.appendChild(editor);
