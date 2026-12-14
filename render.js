@@ -109,19 +109,30 @@ async function asegurarVisitante() {
 }
 
 window.cheerLikes = {
-  async consultar(fotoUrl) {
-    const visitanteId = await asegurarVisitante();
+async consultar(fotoUrl) {
+  const visitanteId = await asegurarVisitante();
 
-    const { data, error } = await supabase
+  const [resultadoTotal, resultadoPropio] = await Promise.all([
+    supabase
+      .from('fotos_likes')
+      .select('id', { count: 'exact', head: true })
+      .eq('foto_url', fotoUrl),
+
+    supabase
       .from('fotos_likes')
       .select('id')
       .eq('foto_url', fotoUrl)
-      .eq('visitante_id', visitanteId);
+      .eq('visitante_id', visitanteId)
+  ]);
 
-    if (error) throw error;
+  if (resultadoTotal.error) throw resultadoTotal.error;
+  if (resultadoPropio.error) throw resultadoPropio.error;
 
-    return data.length > 0;
-  },
+  return {
+    total: resultadoTotal.count || 0,
+    liked: resultadoPropio.data.length > 0
+  };
+},
 
   async dar(fotoUrl) {
     await asegurarVisitante();

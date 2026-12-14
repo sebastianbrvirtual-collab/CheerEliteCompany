@@ -39,6 +39,7 @@ function updateViewer() {
   if (viewerCapH)    viewerCapH.textContent    = item.titulo;
   if (viewerCapP)    viewerCapP.textContent    = item.info;
   renderHeart();
+  cargarLikes(item);
 }
 
 // Recibir las fotografías cargadas desde Supabase
