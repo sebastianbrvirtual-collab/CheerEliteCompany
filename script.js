@@ -140,32 +140,51 @@ function mostrarMensajeBusqueda(texto) {
 
 function buscarEvento() {
   if (!heroInput) return;
+
   const consulta = normalizarTexto(heroInput.value);
   if (!consulta) return;
 
-  const tarjetas = [...document.querySelectorAll('.evento-card')];
+  const tarjetas = [...document.querySelectorAll(
+    '#gridEventos .evento-card, #gridProximos .evento-card, #gridProductos .evento-card'
+  )];
+
   const encontrada = tarjetas.find(card =>
     normalizarTexto(card.textContent).includes(consulta)
   );
 
   if (!encontrada) {
-    mostrarMensajeBusqueda(`No encontramos eventos con "${heroInput.value.trim()}".`);
+    mostrarMensajeBusqueda(`No encontramos resultados con "${heroInput.value.trim()}".`);
     return;
   }
 
   quitarMensajeBusqueda();
 
-  const enProximos = Boolean(encontrada.closest('#vista-proximos'));
-  const vista = enProximos ? vistaProximos : vistaEventos;
+  let vista;
+  let navegacion;
 
-  mostrarVista(vista, 'navEventos');
+  if (encontrada.closest('#gridProximos')) {
+    vista = vistaProximos;
+    navegacion = 'navEventos';
+  } else if (encontrada.closest('#gridProductos')) {
+    vista = vistaProductos;
+    navegacion = 'navProductos';
+  } else {
+    vista = vistaEventos;
+    navegacion = 'navEventos';
+  }
+
+  mostrarVista(vista, navegacion);
 
   requestAnimationFrame(() => {
     encontrada.scrollIntoView({ behavior: 'smooth', block: 'center' });
     encontrada.classList.add('evento-resaltado');
-    setTimeout(() => encontrada.classList.remove('evento-resaltado'), 2500);
+
+    setTimeout(() => {
+      encontrada.classList.remove('evento-resaltado');
+    }, 2500);
   });
 }
+
 
 if (heroInput && heroBuscar) {
   heroInput.addEventListener('keydown', e => {
