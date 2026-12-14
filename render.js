@@ -14,7 +14,12 @@ async function loadContent(){
  putHTML('gridEventos','');
  putHTML('gridProximos','');
  const {data,error}=await supabase.from('contenido_web').select('seccion,contenido');
- if(error){console.error('No se pudo cargar contenido de Supabase:',error.message);document.dispatchEvent(new Event('contenidoListo'));return;}
+if(error){
+  console.error('No se pudo cargar contenido de Supabase:',error.message);
+  document.body.classList.add('contenido-listo');
+  document.dispatchEvent(new Event('contenidoListo'));
+  return;
+}
  const c=Object.fromEntries((data||[]).map(r=>[r.seccion,r.contenido]));
  const home=c.inicio||{};putText('heroLabel',home.etiqueta);putText('heroTitle',home.titulo);putText('heroHighlight',home.destacado);putText('heroSubtitle',home.subtitulo);
  const hero=document.getElementById('heroImage');if(hero&&home.imagen)hero.src=home.imagen;
@@ -22,6 +27,7 @@ async function loadContent(){
  const products=Array.isArray(c.productos?.productos)?c.productos.productos:[];putHTML('gridProductos',products.map(productCard).join(''));
  const upcoming=Array.isArray(c.proximos?.proximos)?c.proximos.proximos:[];putHTML('gridProximos',upcoming.map(e=>eventCard(e)).join(''));
  const gallery=(c.galeria?.fotos||events).filter(x=>x?.imagen).map(x=>({...x,src:x.imagen,info:[x.lugar,x.fecha].filter(Boolean).join(' | ')}));if(gallery.length){window.cheerGallery=gallery;const img=document.getElementById('viewerImg');if(img){img.src=gallery[0].imagen;img.alt=gallery[0].titulo||'CheerEliteCompany';}const counter=document.querySelector('.viewer-counter');if(counter)counter.textContent=`1 / ${gallery.length}`;const h=document.querySelector('.viewer-caption h4');if(h)h.textContent=gallery[0].titulo||'';const p=document.querySelector('.viewer-caption p');if(p)p.textContent=[gallery[0].lugar,gallery[0].fecha].filter(Boolean).join(' | ');}
- document.dispatchEvent(new Event('contenidoListo'));
+    document.body.classList.add('contenido-listo');
+    document.dispatchEvent(new Event('contenidoListo'));
 }
 document.addEventListener('DOMContentLoaded',loadContent);
