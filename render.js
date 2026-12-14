@@ -9,6 +9,10 @@ const putHTML=(id,h)=>{const el=document.getElementById(id);if(el)el.innerHTML=h
 function eventCard(e,featured=false){return `<article class="evento-card"><div class="${featured?'evento-img-wrap':'evento-img'}"><img src="${esc(e.imagen||'')}" alt="${esc(e.titulo||'')}" loading="lazy"></div><div class="evento-info"><span class="${featured?'evento-date':'evento-fecha'}"><i class="far fa-calendar"></i> ${esc(e.fecha||'')}</span><h3 class="${featured?'evento-name':''}">${esc(e.titulo||'')}</h3><p class="${featured?'evento-loc':'evento-lugar'}"><i class="fas fa-map-marker-alt"></i> ${esc(e.lugar||'')}</p></div></article>`;}
 function productCard(p){return `<article class="evento-card"><div class="evento-img"><img src="${esc(p.imagen||'')}" alt="${esc(p.nombre||'')}" loading="lazy"></div><div class="evento-info"><span class="producto-precio">${esc(p.precio||'')}</span><h3>${esc(p.nombre||'')}</h3><p class="evento-lugar"><i class="${esc(p.icono||'fas fa-camera')}"></i> ${esc(p.detalle||'')}</p></div></article>`;}
 async function loadContent(){
+ // Limpiar contenido de prueba antes de consultar Supabase
+ putHTML('gridDestacados','');
+ putHTML('gridEventos','');
+ putHTML('gridProximos','');
  const {data,error}=await supabase.from('contenido_web').select('seccion,contenido');
  if(error){console.error('No se pudo cargar contenido de Supabase:',error.message);document.dispatchEvent(new Event('contenidoListo'));return;}
  const c=Object.fromEntries((data||[]).map(r=>[r.seccion,r.contenido]));
