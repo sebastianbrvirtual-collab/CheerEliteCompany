@@ -7,6 +7,36 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const putText=(id,v)=>{const el=document.getElementById(id);if(el&&v!=null)el.textContent=v;};
 const putHTML=(id,h)=>{const el=document.getElementById(id);if(el)el.innerHTML=h;};
 function eventCard(e,featured=false){return `<article class="evento-card"><div class="${featured?'evento-img-wrap':'evento-img'}"><img src="${esc(e.imagen||'')}" alt="${esc(e.titulo||'')}" loading="lazy"></div><div class="evento-info"><span class="${featured?'evento-date':'evento-fecha'}"><i class="far fa-calendar"></i> ${esc(e.fecha||'')}</span><h3 class="${featured?'evento-name':''}">${esc(e.titulo||'')}</h3><p class="${featured?'evento-loc':'evento-lugar'}"><i class="fas fa-map-marker-alt"></i> ${esc(e.lugar||'')}</p></div></article>`;}
+
+function upcomingHomeCard(e) {
+  return `
+    <article class="plan-card">
+      <div class="plan-header">
+        <div class="plan-icon purple-icon">
+          <i class="far fa-calendar"></i>
+        </div>
+        <div>
+          <h3 class="plan-name">${esc(e.titulo || '')}</h3>
+          <p class="plan-sub">${esc(e.disciplina || '')}</p>
+        </div>
+      </div>
+
+      <ul class="plan-features">
+        <li>
+          <i class="far fa-calendar"></i>
+          ${esc(e.fecha || '')}
+        </li>
+        <li>
+          <i class="fas fa-map-marker-alt"></i>
+          ${esc(e.lugar || '')}
+        </li>
+      </ul>
+
+      <p class="paso-desc">${esc(e.descripcion || '')}</p>
+    </article>
+  `;
+}
+
 function productCard(p){return `<article class="evento-card"><div class="evento-img"><img src="${esc(p.imagen||'')}" alt="${esc(p.nombre||'')}" loading="lazy"></div><div class="evento-info"><span class="producto-precio">${esc(p.precio||'')}</span><h3>${esc(p.nombre||'')}</h3><p class="evento-lugar"><i class="${esc(p.icono||'fas fa-camera')}"></i> ${esc(p.detalle||'')}</p></div></article>`;}
 async function loadContent(){
  // Limpiar contenido de prueba antes de consultar Supabase
@@ -25,7 +55,28 @@ if(error){
  const hero=document.getElementById('heroImage');if(hero&&home.imagen)hero.src=home.imagen;
  const events=Array.isArray(c.eventos?.eventos)?c.eventos.eventos:[];const featured=events.filter(e=>e.destacado);putHTML('gridDestacados',(featured.length?featured:events.slice(0,6)).map(e=>eventCard(e,true)).join(''));putHTML('gridEventos',events.map(e=>eventCard(e)).join(''));
  const products=Array.isArray(c.productos?.productos)?c.productos.productos:[];putHTML('gridProductos',products.map(productCard).join(''));
- const upcoming=Array.isArray(c.proximos?.proximos)?c.proximos.proximos:[];putHTML('gridProximos',upcoming.map(e=>eventCard(e)).join(''));
+
+const upcoming = Array.isArray(c.proximos?.proximos)
+  ? c.proximos.proximos
+  : [];
+
+putHTML(
+  'gridProximos',
+  upcoming.map(e => eventCard(e)).join('')
+);
+
+// Mostrar solamente los dos eventos más próximos en el inicio
+const proximosInicio = [...upcoming].sort((a, b) => {
+  const fechaA = Date.parse(a.fecha) || Infinity;
+  const fechaB = Date.parse(b.fecha) || Infinity;
+  return fechaA - fechaB;
+}).slice(0, 2);
+
+putHTML(
+  'proximosInicio',
+  proximosInicio.map(e => upcomingHomeCard(e)).join('')
+);
+
  const gallery=(c.galeria?.fotos||events).filter(x=>x?.imagen).map(x=>({...x,src:x.imagen,info:[x.lugar,x.fecha].filter(Boolean).join(' | ')}));if(gallery.length){window.cheerGallery=gallery;const img=document.getElementById('viewerImg');if(img){img.src=gallery[0].imagen;img.alt=gallery[0].titulo||'CheerEliteCompany';}const counter=document.querySelector('.viewer-counter');if(counter)counter.textContent=`1 / ${gallery.length}`;const h=document.querySelector('.viewer-caption h4');if(h)h.textContent=gallery[0].titulo||'';const p=document.querySelector('.viewer-caption p');if(p)p.textContent=[gallery[0].lugar,gallery[0].fecha].filter(Boolean).join(' | ');}
     document.body.classList.add('contenido-listo');
     document.dispatchEvent(new Event('contenidoListo'));
