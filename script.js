@@ -62,37 +62,79 @@ if (viewerNext) {
   });
 }
 
-// ===========================
-// BOTÓN CORAZÓN
-// ===========================
-const heartBtn = document.querySelector('.viewer-btn-icon .fa-heart')?.parentElement;
-const likesGuardados = JSON.parse(localStorage.getItem('fotosFavoritas') || '{}');
+// SISTEMA DE LIKES CON SUPABASE
+const heartBtn = document.getElementById('viewerLikeBtn');
+const likeCount = document.getElementById('viewerLikeCount');
+
+let likesPorFoto = {};
+let likeBusy = false;
 
 function renderHeart() {
-  if (!heartBtn) return;
-  const currentPhoto = galeria[currentImg];
-  if (!currentPhoto) return;
+  const foto = galeria[currentImg];
+  if (!foto || !heartBtn) return;
+
+  const estado = likesPorFoto[foto.src] || {
+    liked: false,
+    total: 0
+  };
+
   const icon = heartBtn.querySelector('i');
 
-  const isLiked = !!likesGuardados[currentPhoto.src];
-  icon.classList.toggle('fas', isLiked);
-  icon.classList.toggle('far', !isLiked);
-  icon.style.color = isLiked ? '#f43f5e' : '';
+  icon.classList.toggle('fas', estado.liked);
+  icon.classList.toggle('far', !estado.liked);
+  icon.style.color = estado.liked ? '#f43f5e' : '';
+
+  if (likeCount) {
+    likeCount.textContent = estado.total;
+  }
+}
+
+async function cargarLikes(foto) {
+  if (!foto || !window.cheerLikes) return;
+
+  try {
+    const estado = await window.cheerLikes.consultar(foto.src);
+    likesPorFoto[foto.src] = estado;
+
+    if (galeria[currentImg]?.src === foto.src) {
+      renderHeart();
+    }
+  } catch (error) {
+    console.error('Error cargando likes:', error);
+  }
 }
 
 if (heartBtn) {
-  heartBtn.addEventListener('click', () => {
-    const currentPhoto = galeria[currentImg];
-    if (!currentPhoto) return;
+  heartBtn.addEventListener('click', async () => {
+    const foto = galeria[currentImg];
 
-    if (likesGuardados[currentPhoto.src]) {
-      delete likesGuardados[currentPhoto.src];
-    } else {
-      likesGuardados[currentPhoto.src] = true;
+    if (!foto || likeBusy || !window.cheerLikes) return;
+
+    likeBusy = true;
+    heartBtn.disabled = true;
+
+    const anterior = likesPorFoto[foto.src] || {
+      liked: false,
+      total: 0
+    };
+
+    try {
+      const total = anterior.liked
+        ? await window.cheerLikes.quitar(foto.src)
+        : await window.cheerLikes.dar(foto.src);
+
+      likesPorFoto[foto.src] = {
+        liked: !anterior.liked,
+        total
+      };
+
+      renderHeart();
+    } catch (error) {
+      console.error('Error actualizando like:', error);
+    } finally {
+      likeBusy = false;
+      heartBtn.disabled = false;
     }
-
-    localStorage.setItem('fotosFavoritas', JSON.stringify(likesGuardados));
-    renderHeart();
   });
 }
 
