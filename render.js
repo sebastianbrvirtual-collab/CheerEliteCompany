@@ -2,7 +2,14 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const SUPABASE_URL = 'https://znyxkxlkqtbzfehatutf.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_jZTpFKKroUfYtQvKTsnUEg_JZZEQ3YQ';
-const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: {
+    storageKey: 'cheerelite-public-anon-auth',
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: false
+  }
+});
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const putText=(id,v)=>{const el=document.getElementById(id);if(el&&v!=null)el.textContent=v;};
 const putHTML=(id,h)=>{const el=document.getElementById(id);if(el)el.innerHTML=h;};
