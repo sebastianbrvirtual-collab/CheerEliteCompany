@@ -81,4 +81,64 @@ putHTML(
     document.body.classList.add('contenido-listo');
     document.dispatchEvent(new Event('contenidoListo'));
 }
+
+// ===========================
+// SISTEMA DE LIKES CON SUPABASE
+// ===========================
+
+async function asegurarVisitante() {
+  const { data: { session }, error } = await supabase.auth.getSession();
+
+  if (error) throw error;
+
+  if (!session) {
+    const { error: loginError } = await supabase.auth.signInAnonymously();
+
+    if (loginError) throw loginError;
+  }
+
+  const { data: { user } } = await supabase.auth.getUser();
+  return user.id;
+}
+
+window.cheerLikes = {
+  async consultar(fotoUrl) {
+    const visitanteId = await asegurarVisitante();
+
+    const { data, error } = await supabase
+      .from('fotos_likes')
+      .select('id')
+      .eq('foto_url', fotoUrl)
+      .eq('visitante_id', visitanteId);
+
+    if (error) throw error;
+
+    return data.length > 0;
+  },
+
+  async dar(fotoUrl) {
+    await asegurarVisitante();
+
+    const { data, error } = await supabase.rpc('dar_like', {
+      p_foto_url: fotoUrl
+    });
+
+    if (error) throw error;
+
+    return data;
+  },
+
+  async quitar(fotoUrl) {
+    await asegurarVisitante();
+
+    const { data, error } = await supabase.rpc('quitar_like', {
+      p_foto_url: fotoUrl
+    });
+
+    if (error) throw error;
+
+    return data;
+  }
+};
+
 document.addEventListener('DOMContentLoaded',loadContent);

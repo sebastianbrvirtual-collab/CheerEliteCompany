@@ -41,6 +41,13 @@ function updateViewer() {
   renderHeart();
 }
 
+// Recibir las fotografías cargadas desde Supabase
+document.addEventListener('contenidoListo', () => {
+  galeria = window.cheerGallery || [];
+  currentImg = 0;
+  updateViewer();
+});
+
 if (viewerPrev) {
   viewerPrev.addEventListener('click', () => {
     currentImg = (currentImg - 1 + galeria.length) % galeria.length;
@@ -56,7 +63,7 @@ if (viewerNext) {
 }
 
 // ===========================
-// BOTÓN CORAZÓN (independiente por foto, se guarda en el navegador)
+// BOTÓN CORAZÓN
 // ===========================
 const heartBtn = document.querySelector('.viewer-btn-icon .fa-heart')?.parentElement;
 const likesGuardados = JSON.parse(localStorage.getItem('fotosFavoritas') || '{}');

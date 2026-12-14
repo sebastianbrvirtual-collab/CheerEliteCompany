@@ -29,9 +29,6 @@
         <li><a href="#" class="nav-link" id="navProductos">Productos</a></li>
         <li><a href="#" class="nav-link" id="verTodosProximos">Proximos eventos</a></li>
       </ul>
-    <div class="nav-actions">
-      <button class="btn-icon" aria-label="Buscar"><i class="fas fa-search"></i></button>
-    </div>
       <button class="burger" id="burger" aria-label="Menú">
         <span></span><span></span><span></span>
       </button>
@@ -83,10 +80,19 @@
         </div>
       </div>
 
-      <div class="viewer-img-wrap">
-        <img src="" alt="Galería CheerEliteCompany" id="viewerImg" />
-        <div class="viewer-watermark">CheerEliteCompany</div>
-      </div>
+    <div class="viewer-img-wrap">
+      <img src="" alt="Galería CheerEliteCompany" id="viewerImg" />
+
+      <button class="viewer-arrow viewer-prev" id="viewerPrev" aria-label="Imagen anterior">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+
+      <button class="viewer-arrow viewer-next" id="viewerNext" aria-label="Imagen siguiente">
+        <i class="fas fa-chevron-right"></i>
+      </button>
+
+      <div class="viewer-watermark">CheerEliteCompany</div>
+    </div>
 
       <div class="viewer-caption">
         <h4>Gimnasia Artística - Torneo Nacional</h4>
