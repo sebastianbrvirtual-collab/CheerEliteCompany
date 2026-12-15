@@ -1038,3 +1038,40 @@ html, body {
     height: 120px;
   }
 }
+
+/* FLECHAS DEL VISOR DE GALERÍA */
+.viewer-img-wrap {
+  position: relative;
+}
+
+.viewer-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  cursor: pointer;
+  z-index: 10;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.viewer-arrow:hover {
+  background: #8b5cf6;
+  transform: translateY(-50%) scale(1.08);
+}
+
+.viewer-prev {
+  left: 12px;
+}
+
+.viewer-next {
+  right: 12px;
+}
