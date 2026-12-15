@@ -662,17 +662,18 @@ function proximosEditor(value) {
     });
   }
 
-    upcoming.push({
-      titulo: '',
-      fecha: '',
-      lugar: '',
-      descripcion: '',
-      imagen: ''
-    });
+    add.addEventListener('click', () => {
+      upcoming.push({
+        titulo: '',
+        fecha: '',
+        lugar: '',
+        descripcion: '',
+        imagen: ''
+      });
 
-    renderUpcoming();
-    msg.textContent = 'Nuevo evento añadido. Completa sus datos y guarda los cambios.';
-  });
+  renderUpcoming();
+  msg.textContent = 'Nuevo evento añadido. Completa sus datos y guarda los cambios.';
+});
 
   save.addEventListener('click', async () => {
     const content = {
