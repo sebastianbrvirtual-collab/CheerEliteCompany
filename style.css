@@ -1086,3 +1086,69 @@ html, body {
 .viewer-next {
   right: 12px;
 }
+
+/* ===========================
+   NAVBAR RESPONSIVE - MÓVIL
+=========================== */
+
+@media (max-width: 768px) {
+
+  .nav-container {
+    height: 65px;
+    padding: 0 16px;
+    position: relative;
+    justify-content: space-between;
+  }
+
+  .burger {
+    display: flex;
+    cursor: pointer;
+    z-index: 102;
+  }
+
+  .nav-links {
+    display: none;
+    position: absolute;
+    top: 65px;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    gap: 0;
+    padding: 10px 0;
+    background: #111;
+    border-bottom: 1px solid var(--border);
+    z-index: 101;
+  }
+
+  .nav-links.open {
+    display: flex;
+  }
+
+  .nav-links li {
+    width: 100%;
+  }
+
+  .nav-link {
+    display: block;
+    width: 100%;
+    padding: 15px 22px;
+    font-size: 15px;
+  }
+
+  .nav-link:hover,
+  .nav-link.active {
+    background: rgba(139, 92, 246, 0.10);
+  }
+
+  .burger.active span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  .burger.active span:nth-child(2) {
+    opacity: 0;
+  }
+
+  .burger.active span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+}

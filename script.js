@@ -3,14 +3,19 @@
 // ===========================
 const burger = document.getElementById('burger');
 const navLinks = document.querySelector('.nav-links');
-const navActions = document.querySelector('.nav-actions');
 
-if (burger) {
+if (burger && navLinks) {
   burger.addEventListener('click', () => {
     navLinks.classList.toggle('open');
-    navActions.classList.toggle('open');
-    // Animar burger
     burger.classList.toggle('active');
+  });
+
+  // Cerrar el menú al seleccionar una sección
+  navLinks.querySelectorAll('.nav-link').forEach(link => {
+    link.addEventListener('click', () => {
+      navLinks.classList.remove('open');
+      burger.classList.remove('active');
+    });
   });
 }
 
