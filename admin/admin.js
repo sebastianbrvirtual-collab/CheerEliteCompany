@@ -62,6 +62,26 @@ function makeField(label, value, type = 'text') {
   return { wrapper, input };
 }
 
+
+function makeTextArea(label, value) {
+  const wrapper = document.createElement('div');
+  wrapper.className = 'field';
+
+  const caption = document.createElement('label');
+  caption.textContent = label;
+
+  const input = document.createElement('textarea');
+  input.value = value || '';
+  input.placeholder = label;
+  input.rows = 4;
+
+  caption.appendChild(input);
+  wrapper.appendChild(caption);
+
+  return { wrapper, input };
+}
+
+
 // EDITOR VISUAL DE PORTADA
 function portadaEditor(value) {
   const section = document.createElement('section');
@@ -572,6 +592,7 @@ function proximosEditor(value) {
       const titleField = makeField('Nombre del evento', event.titulo);
       const dateField = makeField('Fecha', event.fecha);
       const placeField = makeField('Lugar', event.lugar);
+      const descriptionField = makeTextArea('Descripción del evento', event.descripcion);
       const imageField = makeField('URL de la fotografía', event.imagen, 'url');
 
       imageField.input.placeholder = 'Pega aquí la URL de la imagen';
@@ -617,16 +638,17 @@ function proximosEditor(value) {
         renderUpcoming();
       });
 
-      card.append(
-        heading,
-        titleField.wrapper,
-        dateField.wrapper,
-        placeField.wrapper,
-        imageField.wrapper,
-        useUploaded,
-        preview,
-        remove
-      );
+        card.append(
+          heading,
+          titleField.wrapper,
+         dateField.wrapper,
+         placeField.wrapper,
+         descriptionField.wrapper,
+         imageField.wrapper,
+         useUploaded,
+         preview,
+         remove
+        );
 
       list.appendChild(card);
 
@@ -634,16 +656,17 @@ function proximosEditor(value) {
         titulo: titleField.input,
         fecha: dateField.input,
         lugar: placeField.input,
+        descripcion: descriptionField.input,
         imagen: imageField.input
       };
     });
   }
 
-  add.addEventListener('click', () => {
     upcoming.push({
       titulo: '',
       fecha: '',
       lugar: '',
+      descripcion: '',
       imagen: ''
     });
 
@@ -660,6 +683,7 @@ function proximosEditor(value) {
           titulo: fields.titulo.value.trim(),
           fecha: fields.fecha.value.trim(),
           lugar: fields.lugar.value.trim(),
+          descripcion: fields.descripcion.value.trim(),
           imagen: fields.imagen.value.trim()
         } : { ...event };
 

@@ -39,7 +39,7 @@ function upcomingHomeCard(e) {
         </li>
       </ul>
 
-      <p class="paso-desc">${esc(e.descripcion || '')}</p>
+      <p class="paso-desc">${esc((e.descripcion || '').length > 120 ? e.descripcion.slice(0, 120) + '...' : e.descripcion || '')}</p>
     </article>
   `;
 }
