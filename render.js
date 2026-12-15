@@ -13,7 +13,35 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const putText=(id,v)=>{const el=document.getElementById(id);if(el&&v!=null)el.textContent=v;};
 const putHTML=(id,h)=>{const el=document.getElementById(id);if(el)el.innerHTML=h;};
-function eventCard(e,featured=false){return `<article class="evento-card"><div class="${featured?'evento-img-wrap':'evento-img'}"><img src="${esc(e.imagen||'')}" alt="${esc(e.titulo||'')}" loading="lazy"></div><div class="evento-info"><span class="${featured?'evento-date':'evento-fecha'}"><i class="far fa-calendar"></i> ${esc(e.fecha||'')}</span><h3 class="${featured?'evento-name':''}">${esc(e.titulo||'')}</h3><p class="${featured?'evento-loc':'evento-lugar'}"><i class="fas fa-map-marker-alt"></i> ${esc(e.lugar||'')}</p></div></article>`;}
+function eventCard(e, featured = false) {
+  return `
+    <article class="evento-card">
+      <div class="${featured ? 'evento-img-wrap' : 'evento-img'}">
+        <img src="${esc(e.imagen || '')}" alt="${esc(e.titulo || '')}" loading="lazy">
+      </div>
+
+      <div class="evento-info">
+        <span class="${featured ? 'evento-date' : 'evento-fecha'}">
+          <i class="far fa-calendar"></i> ${esc(e.fecha || '')}
+        </span>
+
+        <h3 class="${featured ? 'evento-name' : ''}">
+          ${esc(e.titulo || '')}
+        </h3>
+
+        <p class="${featured ? 'evento-loc' : 'evento-lugar'}">
+          <i class="fas fa-map-marker-alt"></i> ${esc(e.lugar || '')}
+        </p>
+
+        ${e.descripcion ? `
+          <p class="evento-descripcion">
+            ${esc(e.descripcion)}
+          </p>
+        ` : ''}
+      </div>
+    </article>
+  `;
+}
 
 function upcomingHomeCard(e) {
   return `
