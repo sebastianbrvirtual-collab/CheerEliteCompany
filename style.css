@@ -1031,8 +1031,6 @@ html, body {
   .viewer-nav { display: none !important; }
 }
 
-.viewer-nav, .lightbox-nav { display: none !important; }
-
 /* ===== Móvil: destacados deslizables ===== */
 @media (max-width: 640px) {
   .eventos-left .eventos-grid {
